@@ -1,0 +1,171 @@
+npm install i18next react-i18next i18next-browser-languagedetector
+建立翻譯檔案（src/locales）
+{
+  "app_title": "General",
+  "manual_title": "Manual",
+  "manual_guide": "1. Click the Red \"+\" icon to start continuous scanning.\n2. Click the \"X\" icon in the upper left corner of the scan window to exit continuous scanning.\n3. The scan results are displayed in a list in the current window.\n4. Click on an item in the list to delete it.\n5. The trash icon in the upper right corner to clear all scan results.\n6. The share button to send the current scan results.\n7. The scan results can be customized, it is currently under development.\n\nAny suggestions are welcome via email.",
+  "switch_dept": "Switched to department: {{dept}}",
+  "delete_item": "Item deleted",
+  "delete_all_confirm": "Clear all scan results?",
+  "delete_all_desc": "This operation will clear {{count}} scan data entries",
+  "save_failed": "Save failed",
+  "select_config": "Select Scan Configuration",
+  "please_load_config": "Please load the department configuration.",
+  "cancel": "Cancel",
+  "confirm_clear": "Confirm clear",
+  "delete": "Delete"
+}
+
+初始化 i18next（src/i18n.ts）
+// src/i18n.ts
+import i18n from "i18next";
+import { initReactI18next } from "react-i18next";
+import LanguageDetector from "i18next-browser-languagedetector";
+
+import en from "./locales/en.json";
+import vi from "./locales/vi.json";
+import zh from "./locales/zh.json";
+
+const resources = {
+  en: { translation: en },
+  vi: { translation: vi },
+  zh: { translation: zh },
+};
+
+i18n
+  .use(LanguageDetector)           // 自動偵測手機語系
+  .use(initReactI18next)           // 與 React 整合
+  .init({
+    resources,
+    fallbackLng: "en",              // 萬一找不到翻譯用英文
+    interpolation: {
+      escapeValue: false,
+    },
+    detection: {
+      order: ["querystring", "localStorage", "navigator", "htmlTag"],
+      caches: ["localStorage"],
+    },
+  });
+
+export default i18n;
+
+步驟 4：在入口檔案引入（src/main.tsx 或 index.tsx）
+ts// 最上方加入
+import "./i18n";   // 這行一定要有，會自動執行初始化
+
+步驟 5：建立語言切換組件（src/components/LanguageSwitcher.tsx）
+tsx// src/components/LanguageSwitcher.tsx
+import React from "react";
+import { Box, Button } from "zmp-ui";
+import { useTranslation } from "react-i18next";
+
+const languages = [
+  { code: "en", label: "EN" },
+  { code: "vi", label: "VI" },
+  { code: "zh", label: "ZH" },
+];
+
+export const LanguageSwitcher: React.FC = () => {
+  const { i18n } = useTranslation();
+
+  return (
+    <Box flex className="bg-white rounded-lg shadow-sm overflow-hidden">
+      {languages.map((lang) => (
+        <Button
+          key={lang.code}
+          size="small"
+          variant={i18n.resolvedLanguage === lang.code ? "primary" : "tertiary"}
+          onClick={() => i18n.changeLanguage(lang.code)}
+          className="px-3 py-1"
+          style={{ borderRadius: 0 }}
+        >
+          {lang.label}
+        </Button>
+      ))}
+    </Box>
+  );
+};
+
+步驟 6：取代原本的 ManualGuide（支援 i18n）
+tsx// src/components/ManualGuide.tsx
+import React from "react";
+import { Box, Text } from "zmp-ui";
+import { useTranslation } from "react-i18next";
+import { LanguageSwitcher } from "./LanguageSwitcher";
+
+export const ManualGuide: React.FC = () => {
+  const { t } = useTranslation();
+
+  return (
+    <Box mt={4}>
+      {/* 語言切換 Tab Bar（右上角） */}
+      <Box flex justifyContent="flex-end" mb={4}>
+        <LanguageSwitcher />
+      </Box>
+
+      <Text.Title size="large" className="text-center mb-6">
+        {t("manual_title")}
+      </Text.Title>
+
+      <Text
+        className="text-gray-500 text-left"
+        style={{ whiteSpace: "pre-line", lineHeight: 1.8 }}
+      >
+        {t("manual_guide")}
+      </Text>
+    </Box>
+  );
+};
+
+
+import { useTranslation } from "react-i18next";
+
+// 在 HomePage 內部
+const { t } = useTranslation();
+
+mport { useTranslation } from "react-i18next";
+
+// 在 HomePage 內部
+const { t } = useTranslation();
+
+// Header 標題
+useEffect(() => {
+  setHeaderTitle(selectedDeptId || t("app_title"));
+}, [selectedDeptId, t]);
+
+// 切換部門 Toast
+showToast({
+  message: t("switch_dept", { dept: deptId }),
+  type: "Success",
+} as any);
+
+// 刪除單項
+showToast({ message: t("delete_item"), type: "success" } as any);
+
+// 清除全部 Modal
+<Modal
+  visible={showDeleteConfirm}
+  title={t("delete_all_confirm")}
+  ...
+>
+  <Text>
+    {t("delete_all_desc", { count: items.length })}
+  </Text>
+</Modal>
+
+// 部門選擇 Modal
+title={t("select_config")}
+
+// 按鈕文字
+{ text: t("cancel"), close: true }
+{ text: t("confirm_clear"), danger: true, highLight: true }
+
+// 刪除單項 Modal
+{ text: t("delete"), danger: true, onClick: handleItemDelete }
+
+
+步驟 8：Header 右上角加入語言切換（可選）
+如果你想把語言切換放在 Header 右上角，只要在 Header 那個 Box 裡面再加：
+tsx<Box mr={2}>
+  <LanguageSwitcher />
+</Box>
